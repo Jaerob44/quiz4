@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.urls import reverse_lazy
 from .models import Post
 from .forms import PostForm
+from django.utils.text import slugify
 # Create your views here.
 class PostListView(ListView):
     model = Post
@@ -15,9 +16,7 @@ class PostListView(ListView):
         if not request.user.is_authenticated:
             return redirect('auth:signin')
         return super().dispatch(request, *args, **kwargs)
-    
-    
-    
+
 class PostDetailSlugView(DetailView):
     queryset = Post.objects.all()
     template_name = 'posts/post_detail.html'
@@ -34,8 +33,12 @@ class PostDeleteView(DeleteView):
         return obj
     
 class PostUpdateView(LoginRequiredMixin, UpdateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'posts/post_update.html'
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
 
-    
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
         if obj.user != self.request.user:
@@ -44,7 +47,7 @@ class PostUpdateView(LoginRequiredMixin, UpdateView):
     
     def get_success_url(self):
         return reverse_lazy('posts:post-detail', kwargs={'slug': self.object.slug})
-    
+
 class PostCreateView(CreateView):
     form_class = PostForm
     template_name = 'posts/post_create.html'
@@ -52,4 +55,18 @@ class PostCreateView(CreateView):
 
     def form_valid(self, form):
         form.instance.user = self.request.user
+        post = form.save(commit=False)
+        post.slug = slugify(post.title)
+        original_slug = post.slug
+        counter = 1
+        while Post.objects.filter(slug=post.slug).exists():
+            post.slug = f"{original_slug}-{counter}"
+            counter += 1
+        post.user = self.request.user
+        post.save()
         return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('posts:post-detail', kwargs={'slug': self.object.slug})
+
+
