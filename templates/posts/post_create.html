@@ -1,10 +1,38 @@
 {% extends 'base.html' %}
-{% block title %} <title>Create Post</title>{% endblock %}
+
 {% block content %}
-<form method="post">
-    {% csrf_token %}
-    <label for="content">Content:</label>
-    <textarea name="content" id="content" required></textarea>
-    <button type="submit" class="btn-primary">Create Post</button>
-</form>
+<div class="container mt-5">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white text-center">
+            <h4 class="mb-0">Create New Post</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.content.id_for_label }}" class="form-label">Content</label>
+                    <textarea name="{{ form.content.name }}" id="{{ form.content.id_for_label }}" rows="5" class="form-control" placeholder="What's on your mind?">{{ form.content.value|default_if_none:"" }}</textarea>
+                    {% if form.content.errors %}
+                        <div class="text-danger mt-1">{{ form.content.errors }}</div>
+                    {% endif %}
+                </div>
+
+                {% if form.image %}
+                <div class="mb-3">
+                    <label for="{{ form.image.id_for_label }}" class="form-label">Image</label>
+                    <input type="file" name="{{ form.image.name }}" id="{{ form.image.id_for_label }}" class="form-control" />
+                    {% if form.image.errors %}
+                        <div class="text-danger mt-1">{{ form.image.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success mt-3">Create Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}

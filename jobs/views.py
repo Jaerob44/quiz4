@@ -48,10 +48,10 @@ def job_detail_view(request, pk):
             return render(request, 'auth/401.html', status=401)
     except Job.DoesNotExist:
         return render(request, 'auth/404.html', status=404)
-        
+
     applicants = JobApplicant.objects.filter(job=job)
     has_applied = JobApplicant.objects.filter(job=job, user=user).exists() if user.is_authenticated else False
-    
+
     context = {
         'job': job,
         'user': user,
@@ -79,7 +79,6 @@ class JobUpdateView(UpdateView):
 
 class JobDeleteView(DeleteView):
     model = Job
-    form_class = JobForm
     template_name = 'jobs/job_delete.html'
     success_url = reverse_lazy('jobs:job_list_view')
 

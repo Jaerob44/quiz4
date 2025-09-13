@@ -93,28 +93,35 @@ def profile_create_view(request):
         messages.error(request, 'Please sign in first.')
         return redirect('auth:signin')
 
-    if not Profile.objects.filter(user=request.user).exists():
-        if request.method == 'POST':
-            first_name = request.POST.get('first_name', '').strip()
-            last_name = request.POST.get('last_name', '').strip()
-            bio = request.POST.get('bio', '').strip()
-            profile_picture = request.FILES.get('profile_picture')
+    if Profile.objects.filter(user=request.user).exists():
+        messages.info(request, 'You already have a profile.')
+        return redirect('auth:profile_view')
 
-            if not all([first_name, last_name, profile_picture]):
-                messages.error(request, 'First name, last name, and profile picture are required.')
-                return render(request, 'auth/profile_create.html', {
-                    'first_name': first_name,
-                    'last_name': last_name,
-                    'bio': bio,
-                })
-            profile = Profile.objects.create(
-            user=request.user,
-            first_name=first_name,
-            last_name=last_name,
-            bio=bio,
-            profile_picture=profile_picture,
-        )
-        return redirect('posts:post-list')
+    if request.method == 'POST':
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        bio = request.POST.get('bio', '').strip()
+        profile_picture = request.FILES.get('profile_picture')
+
+        if not all([first_name, last_name, bio, profile_picture]):
+            messages.error(request, 'All fields are required.')
+            return render(request, 'auth/profile_create.html', {
+                'first_name': first_name,
+                'last_name': last_name,
+                'bio': bio,
+            })
+
+        try:
+            Profile.objects.create(
+                user=request.user,
+                first_name=first_name,
+                last_name=last_name,
+                bio=bio,
+                profile_picture=profile_picture
+            )
+            return redirect('auth:profile_view')
+        except Exception as e:
+            messages.error(request, f'Error creating profile: {e}')
     return render(request, 'auth/profile_create.html')
 
 
@@ -144,6 +151,7 @@ def profile_view(request):
     else:
         messages.info(request, 'Profile does not exist.')
         return redirect('auth:profile_create')
+
 
 def logout_view(request):
     logout(request)

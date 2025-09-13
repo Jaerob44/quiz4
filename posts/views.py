@@ -24,7 +24,7 @@ class PostDetailSlugView(DetailView):
 class PostDeleteView(DeleteView):
     model = Post
     template_name = 'posts/post_confirm_delete.html'
-    success_url = 'posts:post-list'
+    success_url = reverse_lazy('posts:post-list')
     
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
@@ -64,6 +64,7 @@ class PostCreateView(CreateView):
             counter += 1
         post.user = self.request.user
         post.save()
+        self.object = post
         return super().form_valid(form)
 
     def get_success_url(self):
